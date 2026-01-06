@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masterclass: Direitos Humanos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --brand-primary: #4f46e5;
+            --brand-secondary: #7c3aed;
+            --surface-light: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .main-gradient {
+            background: radial-gradient(circle at top right, #eef2ff, #f1f5f9);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Video Modal Style */
+        .video-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            background: rgba(15, 23, 42, 0.95);
+            padding: 2rem;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-content {
+            width: 100%;
+            max-width: 1000px;
+            background: #000;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Buttons & Inputs */
+        .input-premium {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-premium:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            outline: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--brand-primary), var(--brand-secondary));
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+        }
+
+        /* Matching Module Styles */
+        .drag-box {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            cursor: grab;
+            transition: all 0.2s;
+        }
+        .drag-box:active { cursor: grabbing; }
+
+        .drop-box {
+            background: #fdfdfd;
+            border: 2px dashed #cbd5e0;
+            min-height: 100px;
+            transition: all 0.3s;
+        }
+
+        /* Timer Bar */
+        #timer-bar {
+            height: 4px;
+            background: var(--brand-primary);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        .correct-answer { border-color: #10b981 !important; background-color: #f0fdf4 !important; }
+        .wrong-answer { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 10px; }
+    </style>
+</head>
+<body class="main-gradient min-height-screen">
+
+    <!-- Video Modal (Atrativo/Central) -->
+    <div id="videoModal" class="video-modal animate__animated animate__fadeIn">
+        <div class="video-content animate__animated animate__zoomIn">
+            <div class="p-4 bg-slate-900 flex justify-between items-center">
+                <span class="text-white font-bold flex items-center gap-2">
+                    <span class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></span>
+                    Cinema Pedagógico: História dos Direitos Humanos
+                </span>
+                <button onclick="closeVideo()" class="text-slate-400 hover:text-white text-xl">✕</button>
+            </div>
+            <video id="mainVideo" class="w-full" controls poster="https://images.unsplash.com/photo-1589391886645-d51941baf7fb?q=80&w=1000&auto=format&fit=crop">
+                <source src="./A_Historia_dos_Direitos_Humanos.mp4" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+    <nav class="p-6 flex justify-between items-center max-w-6xl mx-auto">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg">⚖️</div>
+            <span class="font-extrabold text-xl tracking-tight text-slate-800">Direito<span class="text-indigo-600">Pro</span></span>
+        </div>
+        <div class="flex gap-4">
+            <button onclick="openVideo()" class="px-5 py-2 bg-white text-slate-700 rounded-full font-bold shadow-sm hover:shadow-md transition flex items-center gap-2">
+                <span>▶</span> Ver Vídeo Aula
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto p-4 pb-32">
+        
+        <!-- INTRODUÇÃO -->
+        <section id="screen-intro" class="glass-panel rounded-[2rem] p-12 text-center mt-10">
+            <h1 class="text-5xl font-extrabold text-slate-900 mb-4">A Evolução da Dignidade</h1>
+            <p class="text-xl text-slate-500 mb-12 max-w-2xl mx-auto">Um percurso interativo desde as origens na Babilónia até aos desafios globais contemporâneos.</p>
+            
+            <div class="max-w-md mx-auto space-y-4">
+                <div class="text-left">
+                    <label class="text-sm font-bold text-slate-400 ml-2 mb-1 block">NOME DO FORMANDO</label>
+                    <input type="text" id="userName" placeholder="Ex: Maria Santos" 
+                           class="w-full p-5 rounded-2xl input-premium text-lg font-semibold text-slate-800">
+                </div>
+                <button onclick="startApp()" class="w-full btn-primary text-white py-5 rounded-2xl font-bold text-xl">Começar Experiência</button>
+            </div>
+        </section>
+
+        <!-- QUIZ COM TEMPORIZADOR -->
+        <section id="screen-quiz" class="hidden glass-panel rounded-[2rem] p-8 mt-4">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-sm font-black uppercase tracking-widest text-indigo-500">Módulo 1: Conhecimento Crítico</span>
+                <span class="text-slate-400 font-bold" id="quiz-progress">1 / 10</span>
+            </div>
+            
+            <div class="w-full bg-slate-100 h-1 mb-8 rounded-full overflow-hidden">
+                <div id="timer-bar"></div>
+            </div>
+
+            <h2 id="quiz-question" class="text-2xl font-extrabold text-slate-800 mb-8 leading-snug"></h2>
+            
+            <div id="quiz-options" class="grid gap-4"></div>
+
+            <div id="quiz-feedback" class="hidden mt-8 p-6 rounded-2xl border-2 animate__animated animate__fadeInUp">
+                <p id="feedback-status" class="font-black text-lg mb-2"></p>
+                <p id="feedback-text" class="text-slate-600 leading-relaxed"></p>
+                <button onclick="nextQuizQuestion()" class="mt-6 w-full py-4 bg-slate-900 text-white rounded-xl font-bold">Continuar Missão</button>
+            </div>
+        </section>
+
+        <!-- MATCHING -->
+        <section id="screen-matching" class="hidden glass-panel rounded-[2rem] p-10 mt-4">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Conceitos Técnicos</h2>
+            <p class="text-slate-500 mb-8 italic">Arraste os conceitos para a definição jurídica correspondente.</p>
+            
+            <div class="flex flex-wrap gap-3 mb-10" id="drag-source"></div>
+            
+            <div class="space-y-4" id="drop-targets"></div>
+            
+            <button onclick="validateMatching()" id="btn-validate-match" class="mt-10 w-full btn-primary text-white py-4 rounded-xl font-bold">Submeter Análise</button>
+        </section>
+
+        <!-- CASO PRÁTICO -->
+        <section id="screen-case" class="hidden glass-panel rounded-[2rem] p-10 mt-4">
+            <div class="bg-indigo-600 p-8 rounded-3xl text-white mb-8 shadow-2xl relative overflow-hidden">
+                <div class="relative z-10">
+                    <span class="bg-indigo-400/30 px-3 py-1 rounded-full text-xs font-bold mb-4 inline-block">LABORATÓRIO DE DECISÃO</span>
+                    <h3 class="text-2xl font-bold mb-4 leading-tight">Cenário: Restrição Temporária em Crise</h3>
+                    <p class="text-indigo-100 text-lg">Um governo democrático decide suspender a liberdade de reunião indefinidamente para controlar uma manifestação que critica a má gestão económica, alegando "segurança pública".</p>
+                </div>
+                <div class="absolute right-[-20px] bottom-[-20px] text-8xl opacity-10 font-black">⚖️</div>
+            </div>
+
+            <div class="space-y-4">
+                <button onclick="submitCase(0)" class="option-btn-case w-full p-5 text-left rounded-2xl border-2 border-slate-200 hover:border-indigo-500 transition font-medium">É permitido, desde que o governo prove que a economia está em perigo.</button>
+                <button onclick="submitCase(1)" class="option-btn-case w-full p-5 text-left rounded-2xl border-2 border-slate-200 hover:border-indigo-500 transition font-medium">Viola a DUDH, pois qualquer restrição deve ser necessária, proporcional e limitada no tempo, não impedindo a crítica política.</button>
+            </div>
+
+            <div id="case-feedback" class="hidden mt-8 p-6 bg-slate-50 rounded-2xl border">
+                <p class="font-bold text-slate-800">Fundamentação Técnica:</p>
+                <p class="text-slate-600 mt-2">Os Direitos Civis protegem a participação política. Restrições indefinidas sem escrutínio judicial ferem o núcleo essencial da democracia.</p>
+                <button onclick="showFinalReport()" class="mt-6 w-full btn-primary text-white py-4 rounded-xl font-bold">Gerar Relatório Final</button>
+            </div>
+        </section>
+
+        <!-- RELATÓRIO FINAL -->
+        <section id="screen-report" class="hidden glass-panel rounded-[2rem] p-12 mt-4 text-center">
+            <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">✓</div>
+            <h2 class="text-4xl font-black text-slate-900 mb-2">Certificação Digital</h2>
+            <p id="display-user" class="text-xl font-bold text-indigo-600 mb-8"></p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+                <div class="p-6 bg-slate-50 rounded-3xl border">
+                    <p class="text-sm font-bold text-slate-400 uppercase">Teoria (Quiz)</p>
+                    <p id="score-quiz" class="text-3xl font-black text-slate-800"></p>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-3xl border">
+                    <p class="text-sm font-bold text-slate-400 uppercase">Lógica (Match)</p>
+                    <p id="score-match" class="text-3xl font-black text-slate-800"></p>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-3xl border">
+                    <p class="text-sm font-bold text-slate-400 uppercase">Bónus Tempo</p>
+                    <p id="score-bonus" class="text-3xl font-black text-indigo-600"></p>
+                </div>
+            </div>
+
+            <!-- Painel de Revisão -->
+            <div class="text-left mb-10">
+                <h4 class="font-bold text-slate-800 mb-4 border-b pb-2">📋 Revisão de Desempenho</h4>
+                <div id="review-list" class="space-y-3 max-h-60 overflow-y-auto pr-2"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="exportData('json')" class="flex-1 py-4 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-700 transition">💾 Exportar JSON</button>
+                <button onclick="exportData('csv')" class="flex-1 py-4 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-700 transition">📊 Exportar CSV</button>
+                <button onclick="window.print()" class="flex-1 py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition">🖨️ Imprimir PDF</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Glossário Modal -->
+    <div id="glossaryModal" class="hidden fixed inset-0 z-[6000] bg-white/95 backdrop-blur-xl p-8 overflow-y-auto">
+        <div class="max-w-2xl mx-auto">
+            <div class="flex justify-between items-center mb-10">
+                <h2 class="text-3xl font-black text-slate-900 tracking-tight">Dicionário Jurídico</h2>
+                <button onclick="toggleGlossary()" class="text-slate-400 hover:text-black text-2xl">✕</button>
+            </div>
+            <div class="grid gap-6" id="glossary-items"></div>
+        </div>
+    </div>
+
+    <!-- Botão Glossário Flutuante -->
+    <button onclick="toggleGlossary()" class="fixed bottom-8 right-8 w-16 h-16 bg-white border-2 border-slate-100 rounded-2xl shadow-xl flex items-center justify-center text-2xl hover:scale-110 transition z-[4000]">
+        📖
+    </button>
+
+    <script>
+        // CONFIGURAÇÃO PEDAGÓGICA
+        const quizData = [
+            { q: "Qual o marco inicial dos Direitos Humanos na Babilónia?", a: ["Magna Carta", "Cilindro de Ciro", "Tratado de Versalhes", "Pacto de San José"], c: 1, e: "O Cilindro de Ciro (539 a.C.) libertou escravos e estabeleceu a liberdade religiosa." },
+            { q: "A 'Lei Natural' romana defendia que:", a: ["Só cidadãos romanos têm direitos", "Certos direitos vêm da própria natureza humana", "O Imperador é a única fonte de lei", "Escravos não sentem dor"], c: 1, e: "A 'Ius Naturale' propunha princípios éticos universais que precediam a lei estatal." },
+            { q: "Quem liderou a redação da DUDH em 1948?", a: ["Mandela", "Gandhi", "Eleanor Roosevelt", "Churchill"], c: 2, e: "Eleanor Roosevelt presidiu à comissão e foi fundamental na diplomacia entre blocos opostos." },
+            { q: "Quantos artigos tem a Declaração Universal?", a: ["10", "20", "30", "45"], c: 2, e: "Existem 30 artigos que cobrem direitos civis, políticos, económicos e sociais." },
+            { q: "O Direito ao Trabalho é um direito de que geração?", a: ["1ª Geração", "2ª Geração", "3ª Geração", "4ª Geração"], c: 1, e: "A 2ª geração foca-se em direitos sociais, económicos e culturais (bem-estar)." },
+            { q: "A DUDH tem caráter:", a: ["Vinculativo imediato", "Recomendatório (Soft Law)", "Militar", "Apenas consultivo"], c: 1, e: "Embora tenha nascido como recomendação, hoje é vista como Direito Internacional Consuetudinário." },
+            { q: "Artigo 1º: Todos os seres humanos nascem...", a: ["Submissos", "Livres e iguais", "Prontos para trabalhar", "Diferentes perante a lei"], c: 1, e: "Liberdade e Igualdade em dignidade e direitos desde o nascimento." },
+            { q: "A 'Carta Magna' de 1215 limitou o poder de quem?", a: ["Do Povo", "Do Papa", "Do Rei (João Sem-Terra)", "Do Parlamento"], c: 2, e: "Foi um passo crucial para impedir o poder absoluto e estabelecer o devido processo legal." },
+            { q: "Os direitos humanos podem ser renunciados?", a: ["Sim, se a pessoa quiser", "Não, são irrenunciáveis", "Só em tempo de guerra", "Apenas por contrato"], c: 1, e: "A irrenunciabilidade garante que ninguém possa ser forçado a 'vender' os seus direitos básicos." },
+            { q: "Onde se localiza o Tribunal Europeu dos DH?", a: ["Haia", "Estrasburgo", "Lisboa", "Genebra"], c: 1, e: "Estrasburgo é a sede onde cidadãos podem processar estados por violações da Convenção Europeia." }
+        ];
+
+        const matchData = [
+            { id: 'm1', label: "Inalienável", text: "Que não se pode vender ou transferir" },
+            { id: 'm2', label: "Imprescritível", text: "Não perde a validade com o passar do tempo" },
+            { id: 'm3', label: "Universal", text: "Aplicável a todas as pessoas sem distinção" },
+            { id: 'm4', label: "Indivisível", text: "Os direitos civis e sociais valem o mesmo" }
+        ];
+
+        const glossaryData = [
+            { t: "Inalienável", d: "Atributo que impede a transferência, venda ou renúncia de um direito fundamental." },
+            { t: "Ius Cogens", d: "Norma imperativa de Direito Internacional que não admite derrogação." },
+            { t: "Soberania", d: "Poder supremo de um Estado, mas que hoje é limitado pelo respeito aos DH." },
+            { t: "Dignidade Humana", d: "Valor intrínseco de cada pessoa que impede que seja tratada como objeto." }
+        ];
+
+        // ESTADO DA APP
+        let state = {
+            user: "",
+            qIdx: 0,
+            quizScore: 0,
+            bonusScore: 0,
+            matchScore: 0,
+            history: [],
+            timer: null,
+            timeRemaining: 100
+        };
+
+        // FUNÇÕES DE NAVEGAÇÃO
+        function openVideo() { document.getElementById('videoModal').style.display = 'flex'; }
+        function closeVideo() { 
+            document.getElementById('videoModal').style.display = 'none'; 
+            document.getElementById('mainVideo').pause();
+        }
+
+        function toggleGlossary() {
+            const modal = document.getElementById('glossaryModal');
+            modal.classList.toggle('hidden');
+            if(!modal.classList.contains('hidden')) {
+                const container = document.getElementById('glossary-items');
+                container.innerHTML = glossaryData.map(g => `
+                    <div class="p-6 bg-slate-50 rounded-2xl border">
+                        <h4 class="font-black text-indigo-600 text-lg mb-1">${g.t}</h4>
+                        <p class="text-slate-600 font-medium">${g.d}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function startApp() {
+            state.user = document.getElementById('userName').value.trim();
+            if(!state.user) {
+                alert("Por favor, identifique-se para o relatório.");
+                return;
+            }
+            hideScreen('screen-intro');
+            showScreen('screen-quiz');
+            loadQuiz();
+        }
+
+        // LÓGICA DO QUIZ
+        function loadQuiz() {
+            clearInterval(state.timer);
+            state.timeRemaining = 100;
+            updateTimerBar();
+            
+            const q = quizData[state.qIdx];
+            document.getElementById('quiz-progress').innerText = `${state.qIdx + 1} / 10`;
+            document.getElementById('quiz-question').innerText = q.q;
+            
+            const options = document.getElementById('quiz-options');
+            options.innerHTML = '';
+            q.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-5 text-left rounded-2xl border-2 border-slate-100 hover:border-indigo-500 transition font-semibold text-slate-700 bg-white";
+                btn.innerText = opt;
+                btn.onclick = () => checkQuiz(i, btn);
+                options.appendChild(btn);
+            });
+            
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            
+            state.timer = setInterval(() => {
+                state.timeRemaining -= 0.5;
+                updateTimerBar();
+                if(state.timeRemaining <= 0) {
+                    clearInterval(state.timer);
+                    checkQuiz(-1, null);
+                }
+            }, 50);
+        }
+
+        function updateTimerBar() {
+            document.getElementById('timer-bar').style.width = state.timeRemaining + "%";
+        }
+
+        function checkQuiz(idx, btn) {
+            clearInterval(state.timer);
+            const q = quizData[state.qIdx];
+            const feedback = document.getElementById('quiz-feedback');
+            const status = document.getElementById('feedback-status');
+            const text = document.getElementById('feedback-text');
+            
+            document.querySelectorAll('#quiz-options button').forEach(b => b.disabled = true);
+            feedback.classList.remove('hidden');
+            text.innerText = q.e;
+
+            let result = { q: q.q, correct: false };
+
+            if(idx === q.c) {
+                btn.classList.add('correct-answer');
+                status.innerText = "✓ EXCELENTE!";
+                status.className = "font-black text-green-600 text-lg mb-2";
+                state.quizScore += 10;
+                state.bonusScore += Math.round(state.timeRemaining / 5);
+                result.correct = true;
+            } else {
+                if(btn) btn.classList.add('wrong-answer');
+                status.innerText = "✗ INCORRETO";
+                status.className = "font-black text-red-600 text-lg mb-2";
+                document.querySelectorAll('#quiz-options button')[q.c].classList.add('correct-answer');
+            }
+            state.history.push(result);
+        }
+
+        function nextQuizQuestion() {
+            state.qIdx++;
+            if(state.qIdx < quizData.length) {
+                loadQuiz();
+            } else {
+                hideScreen('screen-quiz');
+                showScreen('screen-matching');
+                initMatching();
+            }
+        }
+
+        // LÓGICA DO MATCHING
+        function initMatching() {
+            const dragSource = document.getElementById('drag-source');
+            const dropTargets = document.getElementById('drop-targets');
+            
+            [...matchData].sort(() => Math.random() - 0.5).forEach(m => {
+                const div = document.createElement('div');
+                div.className = "drag-box px-6 py-3 rounded-xl font-bold text-indigo-600 shadow-sm";
+                div.innerText = m.label;
+                div.draggable = true;
+                div.id = m.id;
+                div.ondragstart = (e) => e.dataTransfer.setData('text', e.target.id);
+                dragSource.appendChild(div);
+            });
+
+            matchData.forEach(m => {
+                const div = document.createElement('div');
+                div.className = "drop-box p-6 rounded-2xl flex items-center gap-4";
+                div.dataset.target = m.id;
+                div.innerHTML = `<p class="flex-1 text-slate-600 font-medium">${m.text}</p><div class="w-32 h-12 bg-slate-50 border-2 border-dashed rounded-lg flex items-center justify-center text-xs text-slate-300">Solte aqui</div>`;
+                div.ondragover = (e) => e.preventDefault();
+                div.ondrop = (e) => {
+                    const id = e.dataTransfer.getData('text');
+                    const dragged = document.getElementById(id);
+                    div.querySelector('div').innerHTML = '';
+                    div.querySelector('div').appendChild(dragged);
+                    div.classList.add('border-indigo-200', 'bg-indigo-50/30');
+                };
+                dropTargets.appendChild(div);
+            });
+        }
+
+        function validateMatching() {
+            let correct = 0;
+            document.querySelectorAll('.drop-box').forEach(box => {
+                const item = box.querySelector('.drag-box');
+                if(item && item.id === box.dataset.target) {
+                    box.classList.add('border-green-500');
+                    correct++;
+                } else {
+                    box.classList.add('border-red-500');
+                }
+            });
+            state.matchScore = correct * 25;
+            document.getElementById('btn-validate-match').innerText = "Concluído!";
+            document.getElementById('btn-validate-match').onclick = () => {
+                hideScreen('screen-matching');
+                showScreen('screen-case');
+            };
+        }
+
+        // CASO PRÁTICO
+        function submitCase(idx) {
+            document.querySelectorAll('.option-btn-case').forEach(b => b.disabled = true);
+            if(idx === 1) {
+                state.quizScore += 20;
+                document.querySelectorAll('.option-btn-case')[1].classList.add('correct-answer');
+            } else {
+                document.querySelectorAll('.option-btn-case')[0].classList.add('wrong-answer');
+                document.querySelectorAll('.option-btn-case')[1].classList.add('correct-answer');
+            }
+            document.getElementById('case-feedback').classList.remove('hidden');
+        }
+
+        // RELATÓRIO FINAL
+        function showFinalReport() {
+            hideScreen('screen-case');
+            showScreen('screen-report');
+            
+            document.getElementById('display-user').innerText = state.user;
+            document.getElementById('score-quiz').innerText = state.quizScore;
+            document.getElementById('score-match').innerText = state.matchScore;
+            document.getElementById('score-bonus').innerText = state.bonusScore;
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = state.history.map((h, i) => `
+                <div class="flex items-center gap-3 p-3 ${h.correct ? 'bg-green-50' : 'bg-red-50'} rounded-xl border">
+                    <span class="font-bold">${h.correct ? '✅' : '❌'}</span>
+                    <p class="text-sm font-medium text-slate-700">${h.q}</p>
+                </div>
+            `).join('');
+        }
+
+        // EXPORTAÇÃO
+        function exportData(format) {
+            const report = {
+                aluno: state.user,
+                pontos_teoria: state.quizScore,
+                pontos_logica: state.matchScore,
+                pontos_bonus: state.bonusScore,
+                total: state.quizScore + state.matchScore + state.bonusScore,
+                data: new Date().toLocaleDateString()
+            };
+
+            let content = "";
+            let type = "";
+            let ext = "";
+
+            if(format === 'json') {
+                content = JSON.stringify(report, null, 2);
+                type = "application/json";
+                ext = "json";
+            } else {
+                content = Object.keys(report).join(",") + "\n" + Object.values(report).join(",");
+                type = "text/csv";
+                ext = "csv";
+            }
+
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Relatorio_DH_${state.user.replace(/\s/g,'_')}.${ext}`;
+            a.click();
+        }
+
+        function hideScreen(id) { document.getElementById(id).classList.add('hidden'); }
+        function showScreen(id) { document.getElementById(id).classList.remove('hidden'); }
+
+    </script>
+</body>
+</html>
