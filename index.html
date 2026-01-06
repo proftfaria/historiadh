@@ -29,31 +29,31 @@
         }
 
         .glass-panel {
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.7);
             box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
         }
 
         /* Video Modal Style */
-        .video-modal {
+        .video-modal, .help-modal {
             display: none;
             position: fixed;
             inset: 0;
             z-index: 5000;
-            background: rgba(15, 23, 42, 0.95);
+            background: rgba(15, 23, 42, 0.9);
             padding: 2rem;
             align-items: center;
             justify-content: center;
         }
 
-        .video-content {
+        .video-content, .help-content {
             width: 100%;
-            max-width: 1000px;
-            background: #000;
+            max-width: 900px;
+            background: #fff;
             border-radius: 1.5rem;
             overflow: hidden;
-            box-shadow: 0 0 50px rgba(79, 70, 229, 0.3);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.2);
         }
 
         /* Buttons & Inputs */
@@ -85,59 +85,109 @@
             border: 2px solid #e2e8f0;
             cursor: grab;
             transition: all 0.2s;
+            user-select: none;
         }
         .drag-box:active { cursor: grabbing; }
 
         .drop-box {
-            background: #fdfdfd;
+            background: #ffffff;
             border: 2px dashed #cbd5e0;
-            min-height: 100px;
+            min-height: 80px;
             transition: all 0.3s;
         }
 
         /* Timer Bar */
         #timer-bar {
-            height: 4px;
-            background: var(--brand-primary);
+            height: 6px;
+            background: linear-gradient(to right, #4f46e5, #10b981);
             width: 100%;
             transition: width 0.1s linear;
         }
 
-        .correct-answer { border-color: #10b981 !important; background-color: #f0fdf4 !important; }
-        .wrong-answer { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
+        .correct-answer { border-color: #10b981 !important; background-color: #f0fdf4 !important; color: #065f46 !important; }
+        .wrong-answer { border-color: #ef4444 !important; background-color: #fef2f2 !important; color: #991b1b !important; }
 
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 10px; }
+
+        @media print {
+            .no-print { display: none !important; }
+            .glass-panel { box-shadow: none !important; border: 1px solid #eee !important; }
+        }
     </style>
 </head>
-<body class="main-gradient min-height-screen">
+<body class="main-gradient min-h-screen">
 
-    <!-- Video Modal (Atrativo/Central) -->
+    <!-- AJUDA / GUIA DE UTILIZAÇÃO -->
+    <div id="helpModal" class="help-modal animate__animated animate__fadeIn">
+        <div class="help-content animate__animated animate__zoomIn p-8 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-extrabold text-slate-900">Guia de Navegação</h2>
+                <button onclick="toggleHelp()" class="text-slate-400 hover:text-slate-900 text-2xl">✕</button>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <div class="p-4 bg-indigo-50 rounded-2xl border border-indigo-100">
+                        <span class="text-2xl mb-2 block">▶️</span>
+                        <h4 class="font-bold text-indigo-900">Vídeo Aula</h4>
+                        <p class="text-sm text-indigo-700">Assista ao conteúdo base a qualquer momento clicando no botão no topo da página. A janela é imersiva e não interrompe o seu progresso.</p>
+                    </div>
+                    <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+                        <span class="text-2xl mb-2 block">⏱️</span>
+                        <h4 class="font-bold text-emerald-900">Temporizador de Bónus</h4>
+                        <p class="text-sm text-emerald-700">No Quiz, responda rapidamente para ganhar pontos extras. A barra colorida indica quanto tempo resta para o bónus máximo.</p>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="p-4 bg-amber-50 rounded-2xl border border-amber-100">
+                        <span class="text-2xl mb-2 block">🖱️</span>
+                        <h4 class="font-bold text-amber-900">Correspondência</h4>
+                        <p class="text-sm text-amber-700">Arraste as etiquetas brancas para dentro das caixas tracejadas. O sistema validará se o conceito corresponde à definição.</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                        <span class="text-2xl mb-2 block">📊</span>
+                        <h4 class="font-bold text-slate-900">Relatório e Exportação</h4>
+                        <p class="text-sm text-slate-700">No final, visualize os seus erros e acertos. Pode descarregar os resultados em JSON/CSV para arquivo pedagógico.</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="toggleHelp()" class="mt-8 w-full py-4 bg-slate-900 text-white rounded-xl font-bold">Entendi, vamos começar!</button>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
     <div id="videoModal" class="video-modal animate__animated animate__fadeIn">
         <div class="video-content animate__animated animate__zoomIn">
             <div class="p-4 bg-slate-900 flex justify-between items-center">
                 <span class="text-white font-bold flex items-center gap-2">
-                    <span class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></span>
-                    Cinema Pedagógico: História dos Direitos Humanos
+                    <span class="w-3 h-3 bg-indigo-500 rounded-full animate-pulse"></span>
+                    Módulo de Vídeo: Evolução Histórica
                 </span>
                 <button onclick="closeVideo()" class="text-slate-400 hover:text-white text-xl">✕</button>
             </div>
-            <video id="mainVideo" class="w-full" controls poster="https://images.unsplash.com/photo-1589391886645-d51941baf7fb?q=80&w=1000&auto=format&fit=crop">
-                <source src="./A_Historia_dos_Direitos_Humanos.mp4" type="video/mp4">
-            </video>
+            <div class="aspect-video bg-black">
+                <video id="mainVideo" class="w-full h-full" controls poster="https://images.unsplash.com/photo-1589391886645-d51941baf7fb?q=80&w=1000&auto=format&fit=crop">
+                    <source src="./A_Historia_dos_Direitos_Humanos.mp4" type="video/mp4">
+                    O seu navegador não suporta vídeos.
+                </video>
+            </div>
         </div>
     </div>
 
-    <nav class="p-6 flex justify-between items-center max-w-6xl mx-auto">
+    <nav class="p-6 flex justify-between items-center max-w-6xl mx-auto no-print">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg">⚖️</div>
             <span class="font-extrabold text-xl tracking-tight text-slate-800">Direito<span class="text-indigo-600">Pro</span></span>
         </div>
         <div class="flex gap-4">
             <button onclick="openVideo()" class="px-5 py-2 bg-white text-slate-700 rounded-full font-bold shadow-sm hover:shadow-md transition flex items-center gap-2">
-                <span>▶</span> Ver Vídeo Aula
+                <span>▶</span> Vídeo Aula
+            </button>
+            <button onclick="toggleHelp()" class="w-10 h-10 bg-white text-slate-700 rounded-full shadow-sm flex items-center justify-center font-bold hover:bg-slate-50 transition">
+                ?
             </button>
         </div>
     </nav>
@@ -145,28 +195,28 @@
     <main class="max-w-4xl mx-auto p-4 pb-32">
         
         <!-- INTRODUÇÃO -->
-        <section id="screen-intro" class="glass-panel rounded-[2rem] p-12 text-center mt-10">
-            <h1 class="text-5xl font-extrabold text-slate-900 mb-4">A Evolução da Dignidade</h1>
-            <p class="text-xl text-slate-500 mb-12 max-w-2xl mx-auto">Um percurso interativo desde as origens na Babilónia até aos desafios globais contemporâneos.</p>
+        <section id="screen-intro" class="glass-panel rounded-[2rem] p-12 text-center mt-10 animate__animated animate__fadeIn">
+            <h1 class="text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">Dignidade Humana</h1>
+            <p class="text-xl text-slate-500 mb-12 max-w-2xl mx-auto leading-relaxed">Bem-vindo à masterclass interativa sobre os pilares fundamentais da nossa sociedade civil.</p>
             
             <div class="max-w-md mx-auto space-y-4">
                 <div class="text-left">
-                    <label class="text-sm font-bold text-slate-400 ml-2 mb-1 block">NOME DO FORMANDO</label>
-                    <input type="text" id="userName" placeholder="Ex: Maria Santos" 
+                    <label class="text-xs font-black text-slate-400 uppercase tracking-widest ml-2 mb-2 block">Identificação do Formando</label>
+                    <input type="text" id="userName" placeholder="Escreva o seu nome completo..." 
                            class="w-full p-5 rounded-2xl input-premium text-lg font-semibold text-slate-800">
                 </div>
-                <button onclick="startApp()" class="w-full btn-primary text-white py-5 rounded-2xl font-bold text-xl">Começar Experiência</button>
+                <button onclick="startApp()" class="w-full btn-primary text-white py-5 rounded-2xl font-bold text-xl shadow-lg">Iniciar Percurso</button>
             </div>
         </section>
 
         <!-- QUIZ COM TEMPORIZADOR -->
-        <section id="screen-quiz" class="hidden glass-panel rounded-[2rem] p-8 mt-4">
+        <section id="screen-quiz" class="hidden glass-panel rounded-[2rem] p-8 mt-4 animate__animated animate__fadeIn">
             <div class="flex justify-between items-center mb-6">
-                <span class="text-sm font-black uppercase tracking-widest text-indigo-500">Módulo 1: Conhecimento Crítico</span>
+                <span class="text-xs font-black uppercase tracking-widest text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Exame Teórico</span>
                 <span class="text-slate-400 font-bold" id="quiz-progress">1 / 10</span>
             </div>
             
-            <div class="w-full bg-slate-100 h-1 mb-8 rounded-full overflow-hidden">
+            <div class="w-full bg-slate-100 h-2 mb-8 rounded-full overflow-hidden">
                 <div id="timer-bar"></div>
             </div>
 
@@ -174,130 +224,134 @@
             
             <div id="quiz-options" class="grid gap-4"></div>
 
-            <div id="quiz-feedback" class="hidden mt-8 p-6 rounded-2xl border-2 animate__animated animate__fadeInUp">
-                <p id="feedback-status" class="font-black text-lg mb-2"></p>
-                <p id="feedback-text" class="text-slate-600 leading-relaxed"></p>
-                <button onclick="nextQuizQuestion()" class="mt-6 w-full py-4 bg-slate-900 text-white rounded-xl font-bold">Continuar Missão</button>
+            <div id="quiz-feedback" class="hidden mt-8 p-8 rounded-3xl border-2 animate__animated animate__fadeInUp">
+                <p id="feedback-status" class="font-black text-xl mb-3"></p>
+                <p id="feedback-text" class="text-slate-600 text-lg leading-relaxed"></p>
+                <button onclick="nextQuizQuestion()" class="mt-8 w-full py-4 bg-slate-900 text-white rounded-2xl font-bold text-lg hover:bg-black transition">Próxima Questão</button>
             </div>
         </section>
 
         <!-- MATCHING -->
-        <section id="screen-matching" class="hidden glass-panel rounded-[2rem] p-10 mt-4">
-            <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Conceitos Técnicos</h2>
-            <p class="text-slate-500 mb-8 italic">Arraste os conceitos para a definição jurídica correspondente.</p>
+        <section id="screen-matching" class="hidden glass-panel rounded-[2rem] p-10 mt-4 animate__animated animate__fadeIn">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-2">Estrutura Jurídica</h2>
+            <p class="text-slate-500 mb-10 text-lg">Relacione as características fundamentais com as suas definições.</p>
             
-            <div class="flex flex-wrap gap-3 mb-10" id="drag-source"></div>
+            <div class="flex flex-wrap gap-4 mb-12" id="drag-source"></div>
             
             <div class="space-y-4" id="drop-targets"></div>
             
-            <button onclick="validateMatching()" id="btn-validate-match" class="mt-10 w-full btn-primary text-white py-4 rounded-xl font-bold">Submeter Análise</button>
+            <button onclick="validateMatching()" id="btn-validate-match" class="mt-12 w-full btn-primary text-white py-5 rounded-2xl font-bold text-xl shadow-xl">Submeter Análise</button>
         </section>
 
         <!-- CASO PRÁTICO -->
-        <section id="screen-case" class="hidden glass-panel rounded-[2rem] p-10 mt-4">
-            <div class="bg-indigo-600 p-8 rounded-3xl text-white mb-8 shadow-2xl relative overflow-hidden">
+        <section id="screen-case" class="hidden glass-panel rounded-[2rem] p-10 mt-4 animate__animated animate__fadeIn">
+            <div class="bg-slate-900 p-10 rounded-[2rem] text-white mb-10 relative overflow-hidden shadow-2xl">
                 <div class="relative z-10">
-                    <span class="bg-indigo-400/30 px-3 py-1 rounded-full text-xs font-bold mb-4 inline-block">LABORATÓRIO DE DECISÃO</span>
-                    <h3 class="text-2xl font-bold mb-4 leading-tight">Cenário: Restrição Temporária em Crise</h3>
-                    <p class="text-indigo-100 text-lg">Um governo democrático decide suspender a liberdade de reunião indefinidamente para controlar uma manifestação que critica a má gestão económica, alegando "segurança pública".</p>
+                    <span class="bg-indigo-500 px-3 py-1 rounded-full text-[10px] font-black tracking-widest mb-4 inline-block">SALA DE DECISÃO</span>
+                    <h3 class="text-3xl font-bold mb-6">O Dilema da Segurança vs. Liberdade</h3>
+                    <p class="text-slate-300 text-xl leading-relaxed">Em contexto de crise, um Estado suspende a liberdade de expressão para evitar críticas à sua gestão. Esta medida é compatível com os tratados internacionais?</p>
                 </div>
-                <div class="absolute right-[-20px] bottom-[-20px] text-8xl opacity-10 font-black">⚖️</div>
+                <div class="absolute right-[-30px] bottom-[-30px] text-[12rem] opacity-5 font-black">⚖️</div>
             </div>
 
-            <div class="space-y-4">
-                <button onclick="submitCase(0)" class="option-btn-case w-full p-5 text-left rounded-2xl border-2 border-slate-200 hover:border-indigo-500 transition font-medium">É permitido, desde que o governo prove que a economia está em perigo.</button>
-                <button onclick="submitCase(1)" class="option-btn-case w-full p-5 text-left rounded-2xl border-2 border-slate-200 hover:border-indigo-500 transition font-medium">Viola a DUDH, pois qualquer restrição deve ser necessária, proporcional e limitada no tempo, não impedindo a crítica política.</button>
+            <div class="grid gap-4">
+                <button onclick="submitCase(0)" class="option-btn-case w-full p-6 text-left rounded-2xl border-2 border-slate-200 hover:border-indigo-500 transition-all font-semibold text-lg text-slate-700">Sim, a soberania nacional sobrepõe-se a qualquer tratado em tempos de crise.</button>
+                <button onclick="submitCase(1)" class="option-btn-case w-full p-6 text-left rounded-2xl border-2 border-slate-200 hover:border-indigo-500 transition-all font-semibold text-lg text-slate-700">Não, as restrições devem ser proporcionais, necessárias e temporárias, nunca anulando a crítica política.</button>
             </div>
 
-            <div id="case-feedback" class="hidden mt-8 p-6 bg-slate-50 rounded-2xl border">
-                <p class="font-bold text-slate-800">Fundamentação Técnica:</p>
-                <p class="text-slate-600 mt-2">Os Direitos Civis protegem a participação política. Restrições indefinidas sem escrutínio judicial ferem o núcleo essencial da democracia.</p>
-                <button onclick="showFinalReport()" class="mt-6 w-full btn-primary text-white py-4 rounded-xl font-bold">Gerar Relatório Final</button>
+            <div id="case-feedback" class="hidden mt-10 p-8 bg-indigo-50 rounded-3xl border border-indigo-100">
+                <p class="font-black text-indigo-900 text-xl mb-2">Fundamentação Académica:</p>
+                <p class="text-indigo-800 text-lg leading-relaxed">A liberdade de expressão é a base de uma sociedade democrática. Qualquer suspensão sem um fim legítimo e controlo judicial é considerada uma violação grave da DUDH.</p>
+                <button onclick="showFinalReport()" class="mt-8 w-full btn-primary text-white py-4 rounded-2xl font-bold text-lg">Finalizar Masterclass</button>
             </div>
         </section>
 
         <!-- RELATÓRIO FINAL -->
-        <section id="screen-report" class="hidden glass-panel rounded-[2rem] p-12 mt-4 text-center">
-            <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">✓</div>
-            <h2 class="text-4xl font-black text-slate-900 mb-2">Certificação Digital</h2>
-            <p id="display-user" class="text-xl font-bold text-indigo-600 mb-8"></p>
+        <section id="screen-report" class="hidden glass-panel rounded-[3rem] p-12 mt-4 text-center animate__animated animate__fadeIn">
+            <div class="inline-block p-4 bg-emerald-100 text-emerald-600 rounded-3xl mb-6">
+                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h2 class="text-4xl font-black text-slate-900 mb-2">Relatório de Aproveitamento</h2>
+            <p id="display-user" class="text-2xl font-bold text-indigo-600 mb-12"></p>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
-                <div class="p-6 bg-slate-50 rounded-3xl border">
-                    <p class="text-sm font-bold text-slate-400 uppercase">Teoria (Quiz)</p>
-                    <p id="score-quiz" class="text-3xl font-black text-slate-800"></p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div class="p-8 bg-white rounded-[2rem] border border-slate-100 shadow-sm">
+                    <p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Conhecimento</p>
+                    <p id="score-quiz" class="text-4xl font-black text-slate-800"></p>
                 </div>
-                <div class="p-6 bg-slate-50 rounded-3xl border">
-                    <p class="text-sm font-bold text-slate-400 uppercase">Lógica (Match)</p>
-                    <p id="score-match" class="text-3xl font-black text-slate-800"></p>
+                <div class="p-8 bg-white rounded-[2rem] border border-slate-100 shadow-sm">
+                    <p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Lógica Jurd.</p>
+                    <p id="score-match" class="text-4xl font-black text-slate-800"></p>
                 </div>
-                <div class="p-6 bg-slate-50 rounded-3xl border">
-                    <p class="text-sm font-bold text-slate-400 uppercase">Bónus Tempo</p>
-                    <p id="score-bonus" class="text-3xl font-black text-indigo-600"></p>
+                <div class="p-8 bg-indigo-50 rounded-[2rem] border border-indigo-100 shadow-sm">
+                    <p class="text-xs font-black text-indigo-400 uppercase tracking-widest mb-2">Agilidade</p>
+                    <p id="score-bonus" class="text-4xl font-black text-indigo-600"></p>
                 </div>
             </div>
 
-            <!-- Painel de Revisão -->
-            <div class="text-left mb-10">
-                <h4 class="font-bold text-slate-800 mb-4 border-b pb-2">📋 Revisão de Desempenho</h4>
-                <div id="review-list" class="space-y-3 max-h-60 overflow-y-auto pr-2"></div>
+            <div class="text-left mb-12">
+                <h4 class="font-black text-slate-800 text-lg mb-6 flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-indigo-600 rounded-full"></span>
+                    Revisão de Conceitos
+                </h4>
+                <div id="review-list" class="space-y-4 max-h-80 overflow-y-auto pr-4"></div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-3">
-                <button onclick="exportData('json')" class="flex-1 py-4 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-700 transition">💾 Exportar JSON</button>
-                <button onclick="exportData('csv')" class="flex-1 py-4 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-700 transition">📊 Exportar CSV</button>
-                <button onclick="window.print()" class="flex-1 py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition">🖨️ Imprimir PDF</button>
+            <div class="grid sm:grid-cols-3 gap-4 no-print">
+                <button onclick="exportData('json')" class="py-4 bg-slate-100 text-slate-700 rounded-2xl font-bold hover:bg-slate-200 transition">Descarregar JSON</button>
+                <button onclick="exportData('csv')" class="py-4 bg-slate-100 text-slate-700 rounded-2xl font-bold hover:bg-slate-200 transition">Descarregar CSV</button>
+                <button onclick="window.print()" class="py-4 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">Exportar PDF</button>
             </div>
         </section>
 
     </main>
 
     <!-- Glossário Modal -->
-    <div id="glossaryModal" class="hidden fixed inset-0 z-[6000] bg-white/95 backdrop-blur-xl p-8 overflow-y-auto">
-        <div class="max-w-2xl mx-auto">
-            <div class="flex justify-between items-center mb-10">
-                <h2 class="text-3xl font-black text-slate-900 tracking-tight">Dicionário Jurídico</h2>
-                <button onclick="toggleGlossary()" class="text-slate-400 hover:text-black text-2xl">✕</button>
+    <div id="glossaryModal" class="hidden fixed inset-0 z-[6000] bg-slate-50/98 backdrop-blur-xl p-8 overflow-y-auto">
+        <div class="max-w-2xl mx-auto py-10">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="text-4xl font-black text-slate-900 tracking-tight">Glossário Técnico</h2>
+                <button onclick="toggleGlossary()" class="w-12 h-12 flex items-center justify-center bg-white rounded-full shadow-sm text-slate-400 hover:text-black">✕</button>
             </div>
-            <div class="grid gap-6" id="glossary-items"></div>
+            <div class="grid gap-4" id="glossary-items"></div>
         </div>
     </div>
 
     <!-- Botão Glossário Flutuante -->
-    <button onclick="toggleGlossary()" class="fixed bottom-8 right-8 w-16 h-16 bg-white border-2 border-slate-100 rounded-2xl shadow-xl flex items-center justify-center text-2xl hover:scale-110 transition z-[4000]">
+    <button onclick="toggleGlossary()" class="fixed bottom-8 right-8 w-14 h-14 bg-white border border-slate-200 rounded-2xl shadow-xl flex items-center justify-center text-xl hover:scale-110 transition z-[4000] no-print">
         📖
     </button>
 
     <script>
-        // CONFIGURAÇÃO PEDAGÓGICA
         const quizData = [
-            { q: "Qual o marco inicial dos Direitos Humanos na Babilónia?", a: ["Magna Carta", "Cilindro de Ciro", "Tratado de Versalhes", "Pacto de San José"], c: 1, e: "O Cilindro de Ciro (539 a.C.) libertou escravos e estabeleceu a liberdade religiosa." },
-            { q: "A 'Lei Natural' romana defendia que:", a: ["Só cidadãos romanos têm direitos", "Certos direitos vêm da própria natureza humana", "O Imperador é a única fonte de lei", "Escravos não sentem dor"], c: 1, e: "A 'Ius Naturale' propunha princípios éticos universais que precediam a lei estatal." },
-            { q: "Quem liderou a redação da DUDH em 1948?", a: ["Mandela", "Gandhi", "Eleanor Roosevelt", "Churchill"], c: 2, e: "Eleanor Roosevelt presidiu à comissão e foi fundamental na diplomacia entre blocos opostos." },
-            { q: "Quantos artigos tem a Declaração Universal?", a: ["10", "20", "30", "45"], c: 2, e: "Existem 30 artigos que cobrem direitos civis, políticos, económicos e sociais." },
-            { q: "O Direito ao Trabalho é um direito de que geração?", a: ["1ª Geração", "2ª Geração", "3ª Geração", "4ª Geração"], c: 1, e: "A 2ª geração foca-se em direitos sociais, económicos e culturais (bem-estar)." },
-            { q: "A DUDH tem caráter:", a: ["Vinculativo imediato", "Recomendatório (Soft Law)", "Militar", "Apenas consultivo"], c: 1, e: "Embora tenha nascido como recomendação, hoje é vista como Direito Internacional Consuetudinário." },
-            { q: "Artigo 1º: Todos os seres humanos nascem...", a: ["Submissos", "Livres e iguais", "Prontos para trabalhar", "Diferentes perante a lei"], c: 1, e: "Liberdade e Igualdade em dignidade e direitos desde o nascimento." },
-            { q: "A 'Carta Magna' de 1215 limitou o poder de quem?", a: ["Do Povo", "Do Papa", "Do Rei (João Sem-Terra)", "Do Parlamento"], c: 2, e: "Foi um passo crucial para impedir o poder absoluto e estabelecer o devido processo legal." },
-            { q: "Os direitos humanos podem ser renunciados?", a: ["Sim, se a pessoa quiser", "Não, são irrenunciáveis", "Só em tempo de guerra", "Apenas por contrato"], c: 1, e: "A irrenunciabilidade garante que ninguém possa ser forçado a 'vender' os seus direitos básicos." },
-            { q: "Onde se localiza o Tribunal Europeu dos DH?", a: ["Haia", "Estrasburgo", "Lisboa", "Genebra"], c: 1, e: "Estrasburgo é a sede onde cidadãos podem processar estados por violações da Convenção Europeia." }
+            { q: "Qual o marco inicial dos Direitos Humanos na Babilónia?", a: ["Magna Carta", "Cilindro de Ciro", "Tratado de Versalhes", "Pacto de San José"], c: 1, e: "O Cilindro de Ciro (539 a.C.) é considerado a primeira declaração de DH, estabelecendo liberdade religiosa e abolindo a escravatura." },
+            { q: "A 'Lei Natural' romana defendia que:", a: ["Só cidadãos romanos têm direitos", "Certos direitos vêm da própria natureza humana", "O Imperador é a única fonte de lei", "Escravos não sentem dor"], c: 1, e: "A 'Ius Naturale' propunha princípios éticos universais que precediam a lei escrita do Estado." },
+            { q: "Quem liderou a redação da DUDH em 1948?", a: ["Mandela", "Gandhi", "Eleanor Roosevelt", "Churchill"], c: 2, e: "Eleanor Roosevelt presidiu à comissão da ONU e foi a principal arquiteta diplomática do documento." },
+            { q: "Quantos artigos tem a Declaração Universal?", a: ["10", "20", "30", "45"], c: 2, e: "Existem 30 artigos que cobrem direitos civis, políticos, económicos, sociais e culturais." },
+            { q: "O Direito ao Trabalho é um direito de que geração?", a: ["1ª Geração", "2ª Geração", "3ª Geração", "4ª Geração"], c: 1, e: "A 2ª geração foca-se na igualdade material e direitos sociais e económicos (Welfare State)." },
+            { q: "A DUDH tem caráter:", a: ["Vinculativo imediato", "Recomendatório (Soft Law)", "Militar", "Apenas consultivo"], c: 1, e: "Embora recomendatória, tornou-se Direito Internacional Consuetudinário, inspirando constituições globais." },
+            { q: "Artigo 1º: Todos os seres humanos nascem...", a: ["Submissos", "Livres e iguais", "Prontos para trabalhar", "Diferentes perante a lei"], c: 1, e: "Liberdade e Igualdade em dignidade e direitos desde o nascimento é o pilar central." },
+            { q: "A 'Carta Magna' de 1215 limitou o poder de quem?", a: ["Do Povo", "Do Papa", "Do Rei (João Sem-Terra)", "Do Parlamento"], c: 2, e: "Foi um passo crucial para impedir o poder absoluto e estabelecer o Habeas Corpus primitivo." },
+            { q: "Os direitos humanos podem ser renunciados?", a: ["Sim, se a pessoa quiser", "Não, são irrenunciáveis", "Só em tempo de guerra", "Apenas por contrato"], c: 1, e: "A irrenunciabilidade garante que ninguém possa ser coagido a abdicar da sua própria dignidade." },
+            { q: "Onde se localiza o Tribunal Europeu dos DH?", a: ["Haia", "Estrasburgo", "Lisboa", "Genebra"], c: 1, e: "Estrasburgo é a sede onde o TEDH julga violações cometidas pelos Estados membros do Conselho da Europa." }
         ];
 
         const matchData = [
-            { id: 'm1', label: "Inalienável", text: "Que não se pode vender ou transferir" },
-            { id: 'm2', label: "Imprescritível", text: "Não perde a validade com o passar do tempo" },
-            { id: 'm3', label: "Universal", text: "Aplicável a todas as pessoas sem distinção" },
-            { id: 'm4', label: "Indivisível", text: "Os direitos civis e sociais valem o mesmo" }
+            { id: 'm1', label: "Inalienável", text: "Direito que não se pode vender, ceder ou transferir a outrem." },
+            { id: 'm2', label: "Imprescritível", text: "Não se perde pelo decurso do tempo, nunca caduca." },
+            { id: 'm3', label: "Universal", text: "Válido para todos os seres humanos, em qualquer lugar." },
+            { id: 'm4', label: "Indivisível", text: "Não se pode escolher apenas alguns direitos; formam um todo." }
         ];
 
         const glossaryData = [
             { t: "Inalienável", d: "Atributo que impede a transferência, venda ou renúncia de um direito fundamental." },
-            { t: "Ius Cogens", d: "Norma imperativa de Direito Internacional que não admite derrogação." },
-            { t: "Soberania", d: "Poder supremo de um Estado, mas que hoje é limitado pelo respeito aos DH." },
-            { t: "Dignidade Humana", d: "Valor intrínseco de cada pessoa que impede que seja tratada como objeto." }
+            { t: "Ius Cogens", d: "Norma imperativa de Direito Internacional que não admite derrogação por nenhum Estado." },
+            { t: "Dignidade Humana", d: "Valor intrínseco de cada pessoa que impede que seja tratada como mero objeto ou meio." },
+            { t: "Cilindro de Ciro", d: "Um artefacto de barro de 539 a.C. onde foram gravadas as palavras de Ciro, o Grande. É considerado a primeira declaração de direitos humanos da história." },
+            { t: "Magna Carta", d: "Um documento histórico de Inglaterra que, de forma revolucionária, forçou o Rei a aceitar que ninguém, nem mesmo ele, estava acima dos direitos do povo." },
+            { t: "Habeas Corpus", d: "Instrumento jurídico para proteger a liberdade de locomoção contra prisões arbitrárias." }
         ];
 
-        // ESTADO DA APP
         let state = {
             user: "",
             qIdx: 0,
@@ -309,7 +363,11 @@
             timeRemaining: 100
         };
 
-        // FUNÇÕES DE NAVEGAÇÃO
+        function toggleHelp() {
+            const modal = document.getElementById('helpModal');
+            modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+        }
+
         function openVideo() { document.getElementById('videoModal').style.display = 'flex'; }
         function closeVideo() { 
             document.getElementById('videoModal').style.display = 'none'; 
@@ -322,9 +380,9 @@
             if(!modal.classList.contains('hidden')) {
                 const container = document.getElementById('glossary-items');
                 container.innerHTML = glossaryData.map(g => `
-                    <div class="p-6 bg-slate-50 rounded-2xl border">
-                        <h4 class="font-black text-indigo-600 text-lg mb-1">${g.t}</h4>
-                        <p class="text-slate-600 font-medium">${g.d}</p>
+                    <div class="p-6 bg-white rounded-2xl border border-slate-100 shadow-sm">
+                        <h4 class="font-black text-indigo-600 text-lg mb-2">${g.t}</h4>
+                        <p class="text-slate-600 font-medium leading-relaxed">${g.d}</p>
                     </div>
                 `).join('');
             }
@@ -333,7 +391,7 @@
         function startApp() {
             state.user = document.getElementById('userName').value.trim();
             if(!state.user) {
-                alert("Por favor, identifique-se para o relatório.");
+                alert("Por favor, introduza o seu nome.");
                 return;
             }
             hideScreen('screen-intro');
@@ -341,7 +399,6 @@
             loadQuiz();
         }
 
-        // LÓGICA DO QUIZ
         function loadQuiz() {
             clearInterval(state.timer);
             state.timeRemaining = 100;
@@ -355,7 +412,7 @@
             options.innerHTML = '';
             q.a.forEach((opt, i) => {
                 const btn = document.createElement('button');
-                btn.className = "w-full p-5 text-left rounded-2xl border-2 border-slate-100 hover:border-indigo-500 transition font-semibold text-slate-700 bg-white";
+                btn.className = "w-full p-5 text-left rounded-2xl border-2 border-slate-100 hover:border-indigo-500 transition-all font-semibold text-slate-700 bg-white shadow-sm";
                 btn.innerText = opt;
                 btn.onclick = () => checkQuiz(i, btn);
                 options.appendChild(btn);
@@ -364,7 +421,7 @@
             document.getElementById('quiz-feedback').classList.add('hidden');
             
             state.timer = setInterval(() => {
-                state.timeRemaining -= 0.5;
+                state.timeRemaining -= 0.6;
                 updateTimerBar();
                 if(state.timeRemaining <= 0) {
                     clearInterval(state.timer);
@@ -392,15 +449,15 @@
 
             if(idx === q.c) {
                 btn.classList.add('correct-answer');
-                status.innerText = "✓ EXCELENTE!";
-                status.className = "font-black text-green-600 text-lg mb-2";
+                status.innerText = "Excelente Resposta!";
+                status.className = "font-black text-emerald-600 text-xl mb-2";
                 state.quizScore += 10;
                 state.bonusScore += Math.round(state.timeRemaining / 5);
                 result.correct = true;
             } else {
                 if(btn) btn.classList.add('wrong-answer');
-                status.innerText = "✗ INCORRETO";
-                status.className = "font-black text-red-600 text-lg mb-2";
+                status.innerText = "Análise Incorreta";
+                status.className = "font-black text-red-600 text-xl mb-2";
                 document.querySelectorAll('#quiz-options button')[q.c].classList.add('correct-answer');
             }
             state.history.push(result);
@@ -417,14 +474,13 @@
             }
         }
 
-        // LÓGICA DO MATCHING
         function initMatching() {
             const dragSource = document.getElementById('drag-source');
             const dropTargets = document.getElementById('drop-targets');
             
             [...matchData].sort(() => Math.random() - 0.5).forEach(m => {
                 const div = document.createElement('div');
-                div.className = "drag-box px-6 py-3 rounded-xl font-bold text-indigo-600 shadow-sm";
+                div.className = "drag-box px-8 py-4 rounded-2xl font-bold text-indigo-600 shadow-md";
                 div.innerText = m.label;
                 div.draggable = true;
                 div.id = m.id;
@@ -434,16 +490,16 @@
 
             matchData.forEach(m => {
                 const div = document.createElement('div');
-                div.className = "drop-box p-6 rounded-2xl flex items-center gap-4";
+                div.className = "drop-box p-6 rounded-3xl flex items-center gap-6";
                 div.dataset.target = m.id;
-                div.innerHTML = `<p class="flex-1 text-slate-600 font-medium">${m.text}</p><div class="w-32 h-12 bg-slate-50 border-2 border-dashed rounded-lg flex items-center justify-center text-xs text-slate-300">Solte aqui</div>`;
+                div.innerHTML = `<p class="flex-1 text-slate-700 font-bold leading-snug">${m.text}</p><div class="w-40 h-16 bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl flex items-center justify-center text-[10px] text-slate-300 font-black uppercase tracking-widest">Colocar Aqui</div>`;
                 div.ondragover = (e) => e.preventDefault();
                 div.ondrop = (e) => {
                     const id = e.dataTransfer.getData('text');
                     const dragged = document.getElementById(id);
                     div.querySelector('div').innerHTML = '';
                     div.querySelector('div').appendChild(dragged);
-                    div.classList.add('border-indigo-200', 'bg-indigo-50/30');
+                    div.classList.add('border-indigo-300', 'bg-indigo-50/20');
                 };
                 dropTargets.appendChild(div);
             });
@@ -454,21 +510,21 @@
             document.querySelectorAll('.drop-box').forEach(box => {
                 const item = box.querySelector('.drag-box');
                 if(item && item.id === box.dataset.target) {
-                    box.classList.add('border-green-500');
+                    box.className = "drop-box p-6 rounded-3xl flex items-center gap-6 border-2 border-emerald-500 bg-emerald-50";
                     correct++;
                 } else {
-                    box.classList.add('border-red-500');
+                    box.className = "drop-box p-6 rounded-3xl flex items-center gap-6 border-2 border-red-200 bg-red-50";
                 }
             });
             state.matchScore = correct * 25;
-            document.getElementById('btn-validate-match').innerText = "Concluído!";
-            document.getElementById('btn-validate-match').onclick = () => {
+            const btn = document.getElementById('btn-validate-match');
+            btn.innerText = "Avançar para Decisão Crítica";
+            btn.onclick = () => {
                 hideScreen('screen-matching');
                 showScreen('screen-case');
             };
         }
 
-        // CASO PRÁTICO
         function submitCase(idx) {
             document.querySelectorAll('.option-btn-case').forEach(b => b.disabled = true);
             if(idx === 1) {
@@ -481,34 +537,31 @@
             document.getElementById('case-feedback').classList.remove('hidden');
         }
 
-        // RELATÓRIO FINAL
         function showFinalReport() {
             hideScreen('screen-case');
             showScreen('screen-report');
             
             document.getElementById('display-user').innerText = state.user;
-            document.getElementById('score-quiz').innerText = state.quizScore;
-            document.getElementById('score-match').innerText = state.matchScore;
+            document.getElementById('score-quiz').innerText = state.quizScore + " pts";
+            document.getElementById('score-match').innerText = state.matchScore + "%";
             document.getElementById('score-bonus').innerText = state.bonusScore;
 
             const reviewList = document.getElementById('review-list');
             reviewList.innerHTML = state.history.map((h, i) => `
-                <div class="flex items-center gap-3 p-3 ${h.correct ? 'bg-green-50' : 'bg-red-50'} rounded-xl border">
-                    <span class="font-bold">${h.correct ? '✅' : '❌'}</span>
-                    <p class="text-sm font-medium text-slate-700">${h.q}</p>
+                <div class="flex items-start gap-4 p-5 ${h.correct ? 'bg-emerald-50/50 border-emerald-100' : 'bg-red-50/50 border-red-100'} rounded-2xl border">
+                    <span class="text-xl">${h.correct ? '✅' : '❌'}</span>
+                    <p class="text-sm font-bold text-slate-800">${h.q}</p>
                 </div>
             `).join('');
         }
 
-        // EXPORTAÇÃO
         function exportData(format) {
             const report = {
                 aluno: state.user,
-                pontos_teoria: state.quizScore,
-                pontos_logica: state.matchScore,
-                pontos_bonus: state.bonusScore,
-                total: state.quizScore + state.matchScore + state.bonusScore,
-                data: new Date().toLocaleDateString()
+                score_teorico: state.quizScore,
+                score_logica: state.matchScore,
+                bonus_agilidade: state.bonusScore,
+                data_conclusao: new Date().toISOString()
             };
 
             let content = "";
@@ -520,7 +573,7 @@
                 type = "application/json";
                 ext = "json";
             } else {
-                content = Object.keys(report).join(",") + "\n" + Object.values(report).join(",");
+                content = "Campo,Valor\n" + Object.entries(report).map(([k,v]) => `${k},${v}`).join("\n");
                 type = "text/csv";
                 ext = "csv";
             }
@@ -529,7 +582,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Relatorio_DH_${state.user.replace(/\s/g,'_')}.${ext}`;
+            a.download = `Certificado_DH_${state.user.replace(/\s/g,'_')}.${ext}`;
             a.click();
         }
 
